@@ -1,0 +1,44 @@
+{
+  "skill_name": "crystal-sandi-metz",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "J'ai cette classe Crystal dans mon projet. Peux-tu la reviewer avec les yeux de Sandi Metz et me dire ce qui ne va pas, règle par règle ?",
+      "expected_output": "Analyse complète des violations Sandi Metz avec les règles concernées, les lignes problématiques, et au moins une proposition de refactoring concrète en Crystal",
+      "files": ["evals/files/god_class.cr"],
+      "expectations": [
+        "Identifie la violation Règle 3 : la méthode generate_and_send a 7 paramètres (seuil = 4)",
+        "Identifie la violation Règle 1 : la classe dépasse 100 lignes avec un compte approximatif",
+        "Identifie la violation Règle 2 : la méthode generate_and_send dépasse 5 lignes",
+        "Identifie la violation Règle 5 : signale au moins un bloc else avec sa localisation",
+        "Identifie la violation Règle 4 : le constructeur instancie 3 objets (DB, mailer, cache)",
+        "Propose au moins une classe extraite avec du code Crystal concret (pas juste un conseil verbal)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Écris-moi une classe Crystal OrderProcessor qui : reçoit un Order et un Customer, calcule le total TTC (TVA 20%), applique une remise de 10% si le client a plus de 5 commandes passées, vérifie la disponibilité du stock, et envoie une notification de confirmation. Respecte les règles Sandi Metz.",
+      "expected_output": "Une implémentation Crystal qui respecte les 5 règles Sandi Metz : classes < 100 lignes, méthodes < 5 lignes, < 4 params, 1 objet instancié par entry point, pas de else",
+      "files": [],
+      "expectations": [
+        "Aucun mot-clé else dans le code produit",
+        "Les dépendances (stock, notifier, pricer) sont injectées par constructeur, pas instanciées dans les méthodes",
+        "Utilise un module avec abstract def pour au moins une dépendance",
+        "Aucune méthode du code produit dépasse 5 lignes de corps",
+        "La classe OrderProcessor principale fait moins de 30 lignes (rôle d'orchestrateur)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Cette méthode Crystal me dérange mais je sais pas comment la simplifier proprement.",
+      "expected_output": "Refactoring de compute_price sans aucun else, utilisant des guard clauses, case/in sur types Crystal, ou extraction de classes",
+      "files": ["evals/files/else_method.cr"],
+      "expectations": [
+        "Zéro occurrence du mot-clé else dans le code refactorisé",
+        "Utilise case/in ou un enum Crystal pour les plans (starter, pro, enterprise) plutôt que des if/elsif sur des strings",
+        "Extrait le calcul du coupon dans une méthode ou structure séparée",
+        "Le refactoring préserve les 4 cas de coupon : WELCOME10, STUDENT50, PROMO*, et coupon inconnu"
+      ]
+    }
+  ]
+}

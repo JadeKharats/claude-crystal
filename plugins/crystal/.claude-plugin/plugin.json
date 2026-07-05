@@ -1,0 +1,12 @@
+{
+  "name": "crystal",
+  "version": "0.1.0",
+  "description": "Crystal development skills for Claude Code: TDD (Red-Green-Refactor), mutation testing with crytic, and Sandi Metz design rules adapted to Crystal's type system.",
+  "author": {
+    "name": "David YOTEAU",
+    "email": "david@yoteau.fr"
+  },
+  "homepage": "https://github.com/JadeKharats/claude-crystal",
+  "license": "MIT",
+  "keywords": ["crystal", "tdd", "mutation-testing", "crytic", "sandi-metz", "craftsmanship"]
+}

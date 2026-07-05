@@ -1,0 +1,14 @@
+{
+  "name": "claude-crystal",
+  "owner": {
+    "name": "David YOTEAU",
+    "email": "david@yoteau.fr"
+  },
+  "plugins": [
+    {
+      "name": "crystal",
+      "source": "./plugins/crystal",
+      "description": "Crystal development skills for Claude Code: TDD (Red-Green-Refactor), mutation testing with crytic, and Sandi Metz design rules adapted to Crystal's type system."
+    }
+  ]
+}
