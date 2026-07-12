@@ -1,0 +1,19 @@
+name: my-api # CUSTOMIZE: your project name (kebab-case)
+version: 0.1.0
+
+dependencies:
+  # The server framework
+  action-controller:
+    github: spider-gazelle/action-controller
+    version: ~> 8.0
+
+development_dependencies:
+  ameba:
+    github: crystal-ameba/ameba
+  hot_topic:
+    github: jgaskins/hot_topic
+
+# compile target
+targets:
+  app:
+    main: src/app.cr

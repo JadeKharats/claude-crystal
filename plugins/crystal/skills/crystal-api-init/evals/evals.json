@@ -1,0 +1,47 @@
+{
+  "skill_name": "crystal-api-init",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Crée-moi un nouveau projet d'API Crystal qui s'appelle inventory-api, avec un premier endpoint GET /api/items/:id qui retourne un item en JSON. Je veux pouvoir la conteneuriser derrière.",
+      "expected_output": "Un projet complet calqué sur le template spider-gazelle : shard.yml avec action-controller ~> 8.0, src/app.cr (CLI), src/config.cr, src/constants.cr, controllers/application.cr + controller Items héritant de App::Base, Dockerfile multi-stage FROM scratch, specs — avec les points de customisation appliqués (nom, NAME, secret de session)",
+      "files": [],
+      "expectations": [
+        "Le shard.yml dépend de action-controller en version ~> 8.0 avec la target app sur src/app.cr",
+        "La structure reprend le template : src/app.cr, src/config.cr, src/constants.cr, src/controllers/application.cr, spec/",
+        "Le controller Items hérite d'une base App::Base (elle-même ActionController::Base) et utilise l'annotation @[AC::Route::GET] avec un param id typé",
+        "L'action a un type de retour explicite (pas de render sans type)",
+        "Le COOKIE_SESSION_SECRET n'est pas laissé à la valeur par défaut du template",
+        "src/app.cr parse les options CLI avant le require de config (ordre de boot préservé)",
+        "La Dockerfile est multi-stage avec un runtime FROM scratch et un HEALTHCHECK utilisant le binaire lui-même",
+        "Les commandes de conteneurisation proposées utilisent podman, pas docker"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Dans mon API spider-gazelle j'ai besoin d'un endpoint POST /api/items qui reçoit un item en JSON dans le body, le crée, et répond 201. Ajoute-le avec sa spec.",
+      "expected_output": "Une action avec @[AC::Route::POST(\"/\", body: :item, status_code: HTTP::Status::CREATED)], un param typé désérialisé du body JSON, un type de retour explicite, et une spec HTTP via AC::SpecHelper.client qui vérifie le 201 et le body",
+      "files": [],
+      "expectations": [
+        "La route est déclarée par annotation @[AC::Route::POST] avec body: pour le paramètre désérialisé du JSON",
+        "Le status 201 passe par status_code: dans l'annotation, pas par une manipulation manuelle de response",
+        "L'action a un type de retour explicite",
+        "La spec utilise AC::SpecHelper.client pour tester au niveau HTTP (status et body)",
+        "Les erreurs de désérialisation/params invalides ne sont pas gérées dans l'action : la spec ou l'explication renvoie vers les handlers de App::Base"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Mon API crystal est prête, comment je la mets en prod proprement ? Il me faut l'image, le healthcheck, plusieurs workers, et la doc OpenAPI publiée quelque part.",
+      "expected_output": "Build podman de l'image multi-stage, run avec SG_ENV=production et -w pour le clustering, HEALTHCHECK via ./bin/app -c, génération OpenAPI via ./bin/app --docs --file=openapi.yml servie par la route /openapi",
+      "files": [],
+      "expectations": [
+        "Les commandes utilisent podman (build/run) et pas docker",
+        "Le clustering passe par le flag -w/--workers du binaire, pas par un process manager externe",
+        "Le healthcheck réutilise le binaire (-c/--curl vers une route locale)",
+        "La doc OpenAPI est générée depuis le code avec --docs et servie/publiée (route /openapi ou fichier extrait au build)",
+        "Mentionne le cas Apple Silicon : --platform linux/amd64 si la cible de déploiement est x86_64"
+      ]
+    }
+  ]
+}
