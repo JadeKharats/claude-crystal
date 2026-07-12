@@ -8,7 +8,7 @@
     {
       "name": "crystal",
       "source": "./plugins/crystal",
-      "description": "Crystal development skills for Claude Code: TDD (Red-Green-Refactor), mutation testing with crytic, and Sandi Metz design rules adapted to Crystal's type system."
+      "description": "Crystal development skills for Claude Code: TDD (Red-Green-Refactor), mutation testing with crytic, Sandi Metz design rules adapted to Crystal's type system, and raw SQL with crystal-db following Kagi's production practices."
     }
   ]
 }

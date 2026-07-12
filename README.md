@@ -13,6 +13,7 @@ Coverage tells you which lines ran. These skills care about whether your code is
 | `crystal-tdd` | Drives the Red-Green-Refactor cycle in Crystal: spec structure, matchers, test doubles, spec_helper conventions, debugging specs that pass when they shouldn't. |
 | `crystal-mutation-testing` | Runs and triages mutation testing with [crytic](https://github.com/hanneskaeufler/crytic): dev-loop incremental runs, CI quality gates, full-project baselines, and a decision tree for surviving mutants. |
 | `crystal-sandi-metz` | Applies Sandi Metz's rules (100-line classes, 5-line methods, no-else discipline, POODR principles) adapted to Crystal's type system — in review mode and in writing mode. |
+| `crystal-sql` | Builds SQL in Crystal with [crystal-db](https://github.com/crystal-lang/crystal-db) following [Kagi's production practices](https://hackmd.io/@z64/HyO9TvYTj): raw SQL in heredocs, feature-oriented query functions on a `DB` module, one `DB::Serializable` + `NonStrict` struct per query, enum converters, transaction composition, and schema migrations with [micrate](https://github.com/amberframework/micrate). |
 
 ## Install
 

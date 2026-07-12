@@ -1,0 +1,60 @@
+{
+  "skill_name": "crystal-sql",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dans mon appli Crystal j'ai une table subscriptions (id bigint, user_id bigint, plan int, expires_at timestamptz nullable). Écris-moi la couche d'accès : créer une subscription, récupérer la subscription active d'un user, et annuler une subscription. Base Postgres avec crystal-db.",
+      "expected_output": "Un module DB avec des méthodes statiques nommées big-endian (subscription_create, subscription_get_active_for_user, subscription_cancel), SQL en heredocs paramétrés, structs DB::Serializable + NonStrict dédiés, paramètre *, db = SQL, et Bool via rows_affected pour l'annulation",
+      "files": [],
+      "expectations": [
+        "Les queries sont des méthodes self. sur le module DB, pas sur une classe modèle Subscription",
+        "Le SQL est dans des heredocs <<-SQL avec des placeholders $1/$2, aucune interpolation de valeur",
+        "Le struct de retour inclut DB::Serializable ET DB::Serializable::NonStrict",
+        "expires_at est typé Time? (nilable) dans le struct",
+        "Chaque méthode a un paramètre *, db = SQL (ou SQL_RR pour les lectures)",
+        "La colonne enum plan est mappée via un converter (EnumInt ou équivalent) vers un enum Crystal à valeurs explicites",
+        "subscription_cancel retourne un Bool construit sur rows_affected, pas une exception si la ligne n'existe pas"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Peux-tu reviewer ce fichier d'accès base de données Crystal ? Quelque chose me semble fragile mais je n'arrive pas à mettre le doigt dessus.",
+      "expected_output": "Une review qui identifie les anti-patterns du fichier : interpolation SQL, SELECT *, struct strict, queries sur la classe modèle, exceptions pour les cas logiques — avec propositions de refactoring concrètes",
+      "files": ["evals/files/leaky_dao.cr"],
+      "expectations": [
+        "Signale l'injection SQL via interpolation de string et propose des placeholders paramétrés",
+        "Signale le SELECT * alimentant un struct et recommande de sélectionner explicitement les colonnes",
+        "Signale l'absence de DB::Serializable::NonStrict et explique l'impact sur les déploiements sans coupure",
+        "Signale les queries attachées à la classe modèle et propose de les déplacer sur le module DB",
+        "Signale le raise pour 'not found' et propose un retour nil ou union à la place",
+        "Propose du code Crystal refactorisé concret, pas seulement des conseils verbaux"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "J'ai trois updates SQL qui doivent être atomiques dans mon service Crystal (débit du compte, crédit du compte cible, insertion dans le journal). Comment j'organise ça proprement avec crystal-db ?",
+      "expected_output": "Trois query functions sur le module DB avec paramètre *, db = SQL, composées dans un SQL.transaction do |tx| en passant db: tx.connection",
+      "files": [],
+      "expectations": [
+        "Chaque opération est une query function indépendante avec le paramètre *, db = SQL",
+        "La transaction utilise SQL.transaction (ou db.transaction) et passe tx.connection via db: à chaque query function",
+        "Explique que le paramètre db accepte à la fois DB::Database et DB::Connection, ce qui rend la composition possible",
+        "Les updates retournent des Bool via rows_affected et le code vérifie l'impact avant de poursuivre"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Je dois renommer la colonne fullname en display_name sur ma table users (Postgres, appli Crystal déployée en rolling deploy, plusieurs instances). Comment je gère ça côté migrations et côté code ?",
+      "expected_output": "Un plan expand/contract avec des migrations micrate (fichiers SQL timestampés dans db/migrations/, annotations -- +micrate Up / Down) : ajout de display_name, code lisant les deux, backfill, puis drop de fullname dans une migration ultérieure — pas un simple ALTER TABLE RENAME en une fois",
+      "files": [],
+      "expectations": [
+        "Refuse le RENAME COLUMN direct en expliquant que le rolling deploy casse (ancien binaire vs nouveau schéma)",
+        "Propose des migrations micrate : fichiers SQL dans db/migrations/ avec les annotations -- +micrate Up et -- +micrate Down",
+        "Chaque migration proposée a un Down qui revert réellement le Up",
+        "Le plan suit expand/contract : ajouter la colonne, déployer le code compatible, backfill, puis drop dans une migration séparée",
+        "Mentionne que les structs DB::Serializable::NonStrict rendent l'ajout de colonne deploy-safe",
+        "Ne propose pas d'éditer une migration déjà appliquée"
+      ]
+    }
+  ]
+}
